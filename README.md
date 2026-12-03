@@ -27,33 +27,6 @@ Re-running `install.sh` upgrades the script and never overwrites your config.
 | `/var/lib/wazuh-report/reports/` | generated `.xlsx` files |
 | `/var/log/wazuh-report/report.log` | run log, rotated monthly |
 
-## Scheduling with cron
-
-`install.sh` puts [`cron/wazuh-report`](cron/wazuh-report) in `/etc/cron.d/`:
-
-```
-0 7 * * 1  wazuhreport  flock -n /var/lib/wazuh-report/.lock /opt/wazuh-report/venv/bin/python /opt/wazuh-report/wazuh_weekly_report.py --env /etc/wazuh-report/wazuh-report.env >> /var/log/wazuh-report/report.log 2>&1
-```
-
-Every Monday at 07:00 it builds the report for the previous Monday–Sunday. If you'd rather use a
-per-user crontab, use [`crontab.txt`](crontab.txt) instead (same line, no user column):
-`sudo crontab -u wazuhreport crontab.txt`.
-
-To change the schedule, edit `/etc/cron.d/wazuh-report` (e.g. `0 6 * * *` for daily, together with `--days 1`).
-
-**Making cron work reliably** (all handled in the shipped files):
-- cron runs with a minimal environment, so every path is absolute and `PATH` is set in the file.
-- `flock -n` skips a run if the previous one is still going, so reports never overlap.
-- The script exits non-zero on failure and logs the traceback to `report.log`.
-- Files under `/etc/cron.d/` must be owned by root, not group/world-writable and end with a newline,
-  or cron silently ignores them. The repo forces LF line endings (`.gitattributes`); a file edited
-  on Windows with CRLF endings will break cron.
-- `%` is special in crontab lines: write `\%` if you add something like `$(date +%F)`.
-- The schedule follows the server's timezone; the report window is always computed in UTC.
-
-**Troubleshooting:** `grep CRON /var/log/syslog` (Debian) or `journalctl -u crond` (RHEL) shows whether
-the job fired; `tail /var/log/wazuh-report/report.log` shows what the script did.
-
 ## Manual setup (without install.sh)
 
 ```bash
@@ -88,6 +61,33 @@ In the Wazuh dashboard: **Indexer management → Security → Roles** → create
 - Cluster permissions: `cluster_composite_ops_ro`
 - Index permissions: index `wazuh-alerts-*`, action groups `read`
 Then create internal user `report_reader` and map it to that role.
+
+## Scheduling with cron
+
+`install.sh` (or step 5 of the manual setup) puts [`cron/wazuh-report`](cron/wazuh-report) in `/etc/cron.d/`:
+
+```
+0 7 * * 1  wazuhreport  flock -n /var/lib/wazuh-report/.lock /opt/wazuh-report/venv/bin/python /opt/wazuh-report/wazuh_weekly_report.py --env /etc/wazuh-report/wazuh-report.env >> /var/log/wazuh-report/report.log 2>&1
+```
+
+Every Monday at 07:00 it builds the report for the previous Monday–Sunday. If you'd rather use a
+per-user crontab, use [`crontab.txt`](crontab.txt) instead (same line, no user column):
+`sudo crontab -u wazuhreport crontab.txt`.
+
+To change the schedule, edit `/etc/cron.d/wazuh-report` (e.g. `0 6 * * *` for daily, together with `--days 1`).
+
+**Making cron work reliably** (all handled in the shipped files):
+- cron runs with a minimal environment, so every path is absolute and `PATH` is set in the file.
+- `flock -n` skips a run if the previous one is still going, so reports never overlap.
+- The script exits non-zero on failure and logs the traceback to `report.log`.
+- Files under `/etc/cron.d/` must be owned by root, not group/world-writable and end with a newline,
+  or cron silently ignores them. The repo forces LF line endings (`.gitattributes`); a file edited
+  on Windows with CRLF endings will break cron.
+- `%` is special in crontab lines: write `\%` if you add something like `$(date +%F)`.
+- The schedule follows the server's timezone; the report window is always computed in UTC.
+
+**Troubleshooting:** `grep CRON /var/log/syslog` (Debian) or `journalctl -u crond` (RHEL) shows whether
+the job fired; `tail /var/log/wazuh-report/report.log` shows what the script did.
 
 ## Output sheets
 Overview · Per Day · By Level · Top Rules · Top Agents · MITRE · Top Src IPs · Alerts (raw, level ≥ RAW_MIN_LEVEL)
