@@ -1,0 +1,10 @@
+/var/log/wazuh-report/*.log {
+    monthly
+    rotate 12
+    compress
+    delaycompress
+    missingok
+    notifempty
+    su wazuhreport wazuhreport
+    create 0640 wazuhreport wazuhreport
+}

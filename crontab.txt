@@ -1,3 +1,8 @@
+# Alternative to /etc/cron.d/wazuh-report: a per-user crontab (no USER column here).
+# Install:  sudo crontab -u wazuhreport crontab.txt     (this REPLACES that user's crontab)
+# Or paste the line into:  sudo crontab -u wazuhreport -e
+#
 # Every Monday 07:00 -> report for the previous Monday..Sunday (UTC)
-# Install with:  sudo crontab -u wazuhreport crontab.txt   (or paste into `crontab -e`)
-0 7 * * 1 /opt/wazuh-report/venv/bin/python /opt/wazuh-report/wazuh_weekly_report.py --env /etc/wazuh-report/wazuh-report.env >> /var/log/wazuh-report/report.log 2>&1
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 7 * * 1 flock -n /var/lib/wazuh-report/.lock /opt/wazuh-report/venv/bin/python /opt/wazuh-report/wazuh_weekly_report.py --env /etc/wazuh-report/wazuh-report.env >> /var/log/wazuh-report/report.log 2>&1

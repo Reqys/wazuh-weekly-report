@@ -1,0 +1,14 @@
+# /etc/cron.d/wazuh-report  (installed by install.sh)
+#
+# System cron.d format: there is a USER column before the command.
+# Notes:
+#  - cron runs with a minimal environment, so every path below is absolute.
+#  - flock -n skips a run if the previous one is still going (no overlapping reports).
+#  - '%' is special in crontab lines; escape it as '\%' if you ever add `date +%F` etc.
+#  - The schedule uses the system timezone; the report window itself is calculated in UTC.
+#  - This file must end with a newline and must not be group/world-writable, or cron ignores it.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# m  h  dom mon dow  user         command
+  0  7  *   *   1    wazuhreport  flock -n /var/lib/wazuh-report/.lock /opt/wazuh-report/venv/bin/python /opt/wazuh-report/wazuh_weekly_report.py --env /etc/wazuh-report/wazuh-report.env >> /var/log/wazuh-report/report.log 2>&1
