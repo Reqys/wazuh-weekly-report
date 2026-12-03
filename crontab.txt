@@ -1,0 +1,3 @@
+# Every Monday 07:00 -> report for the previous Monday..Sunday (UTC)
+# Install with:  sudo crontab -u wazuhreport crontab.txt   (or paste into `crontab -e`)
+0 7 * * 1 /opt/wazuh-report/venv/bin/python /opt/wazuh-report/wazuh_weekly_report.py --env /etc/wazuh-report/wazuh-report.env >> /var/log/wazuh-report/report.log 2>&1

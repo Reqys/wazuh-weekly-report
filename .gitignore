@@ -1,0 +1,11 @@
+# secrets / local config
+*.env
+!wazuh-report.env.example
+# generated output
+reports/
+*.xlsx
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
